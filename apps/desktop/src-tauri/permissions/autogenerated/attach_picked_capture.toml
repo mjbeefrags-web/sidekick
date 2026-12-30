@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-attach-picked-capture"
+description = "Enables the attach_picked_capture command without any pre-configured scope."
+commands.allow = ["attach_picked_capture"]
+
+[[permission]]
+identifier = "deny-attach-picked-capture"
+description = "Denies the attach_picked_capture command without any pre-configured scope."
+commands.deny = ["attach_picked_capture"]

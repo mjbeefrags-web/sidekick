@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-attach-clipboard"
+description = "Enables the attach_clipboard command without any pre-configured scope."
+commands.allow = ["attach_clipboard"]
+
+[[permission]]
+identifier = "deny-attach-clipboard"
+description = "Denies the attach_clipboard command without any pre-configured scope."
+commands.deny = ["attach_clipboard"]

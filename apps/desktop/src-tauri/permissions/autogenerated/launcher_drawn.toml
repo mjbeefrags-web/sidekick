@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-launcher-drawn"
+description = "Enables the launcher_drawn command without any pre-configured scope."
+commands.allow = ["launcher_drawn"]
+
+[[permission]]
+identifier = "deny-launcher-drawn"
+description = "Denies the launcher_drawn command without any pre-configured scope."
+commands.deny = ["launcher_drawn"]

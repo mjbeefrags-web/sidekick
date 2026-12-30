@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-attach-window-capture"
+description = "Enables the attach_window_capture command without any pre-configured scope."
+commands.allow = ["attach_window_capture"]
+
+[[permission]]
+identifier = "deny-attach-window-capture"
+description = "Denies the attach_window_capture command without any pre-configured scope."
+commands.deny = ["attach_window_capture"]

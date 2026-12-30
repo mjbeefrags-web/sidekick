@@ -1,0 +1,37 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "launcher",
+  "description": "The launcher can ask, attach and answer approvals. It can't change settings, permissions, keys or stored data.",
+  "windows": [
+    "launcher"
+  ],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-start-dragging",
+    "allow-get-snapshot",
+    "allow-get-target",
+    "allow-list-conversations",
+    "allow-get-conversation",
+    "allow-send-message",
+    "allow-regenerate",
+    "allow-stop-reply",
+    "allow-read-context",
+    "allow-remove-context",
+    "allow-attach-text",
+    "allow-attach-clipboard",
+    "allow-attach-active-window",
+    "allow-attach-window-capture",
+    "allow-attach-picked-capture",
+    "allow-attach-system-status",
+    "allow-attach-file",
+    "allow-respond-to-approval",
+    "allow-copy-text",
+    "allow-open-link",
+    "allow-remember",
+    "allow-open-main",
+    "allow-hide-launcher",
+    "allow-resize-launcher",
+    "allow-launcher-drawn"
+  ]
+}

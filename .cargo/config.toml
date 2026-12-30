@@ -1,0 +1,9 @@
+# The GNU toolchain lives in .toolchain/winlibs (see docs/release/BUILD-AND-INSTALL.md).
+# These settings only apply to the windows-gnu target; an MSVC toolchain ignores them.
+[target.x86_64-pc-windows-gnu]
+linker = ".toolchain/winlibs/mingw64/bin/gcc.exe"
+
+[env]
+CC_x86_64_pc_windows_gnu = { value = ".toolchain/winlibs/mingw64/bin/gcc.exe", relative = true }
+CXX_x86_64_pc_windows_gnu = { value = ".toolchain/winlibs/mingw64/bin/g++.exe", relative = true }
+AR_x86_64_pc_windows_gnu = { value = ".toolchain/winlibs/mingw64/bin/ar.exe", relative = true }

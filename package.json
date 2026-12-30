@@ -1,0 +1,18 @@
+{
+  "name": "sidekick-workspace",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/desktop"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "node scripts/with-toolchain.mjs npm run dev -w sidekick",
+    "build": "node scripts/with-toolchain.mjs npm run build -w sidekick",
+    "check": "node scripts/check.mjs",
+    "test:web": "npm test -w sidekick",
+    "test:core": "node scripts/with-toolchain.mjs cargo test --workspace",
+    "test:live": "node scripts/with-toolchain.mjs cargo test -p sidekick-core --test live_ollama -- --ignored --nocapture --test-threads=1",
+    "test:app": "node tests/app/run.mjs",
+    "screenshots": "node tests/app/screenshots.mjs",
+    "measure": "node tests/app/measure.mjs"
+  }
+}

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+target/
+.toolchain/
+*.log
+.env*
+*.key
+*.pem
+*.pfx
+test-results/
+/release/
+apps/desktop/src-tauri/gen/
+.sidekick-dev/
+.claude/

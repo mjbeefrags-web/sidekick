@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-attach-system-status"
+description = "Enables the attach_system_status command without any pre-configured scope."
+commands.allow = ["attach_system_status"]
+
+[[permission]]
+identifier = "deny-attach-system-status"
+description = "Denies the attach_system_status command without any pre-configured scope."
+commands.deny = ["attach_system_status"]
