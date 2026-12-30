@@ -77,15 +77,15 @@ const freePort = () =>
 
 export const program = process.env.SIDEKICK_EXE ?? join(root, "target", "release", "sidekick.exe");
 
-/** `keep` starts on the data an earlier run left behind. */
-export async function launch({ name = "run", keep = false, args = [] } = {}) {
+/** `keep` starts on the data an earlier run left behind. `installed` starts it as a person would, on its real data. */
+export async function launch({ name = "run", keep = false, args = [], installed = false } = {}) {
   if (!existsSync(program)) throw new Error(`${program} is missing. Run: npm run build`);
   const dataDir = join(results, "data", name);
   if (!keep) rmSync(dataDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   mkdirSync(dataDir, { recursive: true });
   const port = await freePort();
   const started = performance.now();
-  const p = spawn(program, ["--data-dir", dataDir, ...args], {
+  const p = spawn(program, [...(installed ? [] : ["--data-dir", dataDir]), ...args], {
     stdio: "ignore",
     env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}` },
   });

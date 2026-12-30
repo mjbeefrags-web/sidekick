@@ -116,3 +116,37 @@ jobs:
             echo "SHA-256: \`$(cut -d' ' -f1 release/SHA256SUMS.txt)\`"
           } > notes.md
           gh release create "v$VERSION" release/Sidekick-Setup.exe release/latest.json release/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Sidekick $VERSION" --notes-file notes.md --latest
+
+  # What a person with the previous version goes through.
+  update:
+    needs: publish
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - name: Update the previous version from inside the app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          previous=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 2 --json tagName --jq '.[1].tagName // empty')
+          if [ -z "$previous" ]; then echo "This is the first release"; exit 0; fi
+          gh release download "$previous" --repo "$GITHUB_REPOSITORY" --pattern Sidekick-Setup.exe --dir previous
+          powershell -NoProfile -Command "Start-Process previous/Sidekick-Setup.exe '/S' -Wait"
+          SIDEKICK_EXE="$(cygpath -m "$LOCALAPPDATA")/Sidekick/sidekick.exe" node tests/app/update.mjs "$VERSION"
+      - name: Run the app tests on the published version
+        run: |
+          powershell -NoProfile -Command "Get-Process sidekick -ErrorAction SilentlyContinue | Stop-Process -Force"
+          SIDEKICK_EXE="$(cygpath -m "$LOCALAPPDATA")/Sidekick/sidekick.exe" npm run test:app
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: update-pictures
+          path: test-results/*.png
+          if-no-files-found: ignore
+          retention-days: 30

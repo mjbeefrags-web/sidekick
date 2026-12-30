@@ -1,11 +1,14 @@
 # Releasing
 
-Push to `main`. [The workflow](../../.github/workflows/release.yml) does the rest in about 15 minutes:
+Push to `main`. [The workflow](../../.github/workflows/release.yml) does the rest in about half an hour, faster when little has changed:
 
 1. Checks types, lint, tests and npm advisories.
 2. Builds version `0.1.<run number>` on GitHub's Windows runner.
 3. Installs it there, starts it and removes it.
 4. In a second job that runs no build code, signs the installer and publishes the release.
+5. On a clean machine, installs the previous version, presses its update button, and runs the app tests on the result.
+
+Step 5 comes after publishing, because an update has to be public to be found. If it fails, see "Taking a release back".
 
 Installed copies look for a new version 20 seconds after starting and every 6 hours, then show **Update to …**. Nothing is installed until that's pressed.
 
