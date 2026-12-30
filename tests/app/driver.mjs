@@ -83,7 +83,9 @@ export async function launch({ name = "run", keep = false, args = [], installed 
   const dataDir = join(results, "data", name);
   if (!keep) rmSync(dataDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   mkdirSync(dataDir, { recursive: true });
-  const port = await freePort();
+  // WebView2 ignores the variable below when run as an administrator, as on GitHub's machines. There
+  // the port is set by policy, and named here.
+  const port = process.env.SIDEKICK_DEBUG_PORT ?? (await freePort());
   const started = performance.now();
   const p = spawn(program, [...(installed ? [] : ["--data-dir", dataDir]), ...args], {
     stdio: "ignore",

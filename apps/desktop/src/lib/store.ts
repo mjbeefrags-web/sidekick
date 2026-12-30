@@ -60,9 +60,37 @@ export async function attempt(work: () => Promise<unknown>, done?: string): Prom
   }
 }
 
-export async function refresh() {
-  set({ snapshot: await api.snapshot() });
+/**
+ * Reads state from the core. News that arrives while a reading is on its way may be missing from it,
+ * so `outdated` has it read again instead of letting the older answer win. Overlapping calls share
+ * one reading.
+ */
+function reading<T>(read: () => Promise<T>, keep: (value: T) => void) {
+  let old = false;
+  let running: Promise<void> | null = null;
+  const go = async () => {
+    try {
+      let value: T;
+      do {
+        old = false;
+        value = await read();
+      } while (old);
+      keep(value);
+    } finally {
+      running = null;
+    }
+  };
+  return {
+    outdated: () => void (old = true),
+    now(): Promise<void> {
+      old = true;
+      return (running ??= go());
+    },
+  };
 }
+
+const snapshots = reading(api.snapshot, (snapshot) => set({ snapshot }));
+export const refresh = snapshots.now;
 
 export async function refreshTarget() {
   try {
@@ -72,9 +100,10 @@ export async function refreshTarget() {
   }
 }
 
-export async function refreshList() {
-  set({ list: await api.conversations("", 200) });
-}
+export const refreshList = reading(
+  () => api.conversations("", 200),
+  (list) => set({ list }),
+).now;
 
 /** Text only ever grows while a reply is being written, so the longer copy is the newer one. */
 function newer(mine: Message | undefined, theirs: Message): Message {
@@ -84,18 +113,28 @@ function newer(mine: Message | undefined, theirs: Message): Message {
   return theirs;
 }
 
-export async function load(id: string) {
-  const c = await api.conversation(id);
-  set((s) => {
-    const mine = s.open[id]?.messages;
-    const messages = c.messages.map((m) =>
-      newer(
-        mine?.find((x) => x.id === m.id),
-        m,
-      ),
+const conversations = new Map<string, ReturnType<typeof reading<Conversation>>>();
+
+export function load(id: string): Promise<void> {
+  let c = conversations.get(id);
+  if (!c) {
+    c = reading(
+      () => api.conversation(id),
+      (c) =>
+        set((s) => {
+          const mine = s.open[id]?.messages;
+          const messages = c.messages.map((m) =>
+            newer(
+              mine?.find((x) => x.id === m.id),
+              m,
+            ),
+          );
+          return { open: { ...s.open, [id]: { ...c, messages } } };
+        }),
     );
-    return { open: { ...s.open, [id]: { ...c, messages } } };
-  });
+    conversations.set(id, c);
+  }
+  return c.now();
 }
 
 function change(conversationId: string, messageId: string, edit: (m: Message) => Message) {
@@ -119,6 +158,9 @@ function put(message: Message) {
 const reload = (id: string) => void load(id).catch(() => undefined);
 
 export function handle(e: UiEvent) {
+  // New text is left out: it comes too often, and `newer` puts it in order.
+  if (e.type === "runStarted" || e.type === "runFinished" || e.type === "step") conversations.get(e.conversationId)?.outdated();
+  if (e.type === "runStarted" || e.type === "runFinished" || e.type === "approvalRequested" || e.type === "approvalResolved") snapshots.outdated();
   switch (e.type) {
     case "runStarted":
       set((s) => ({
@@ -193,7 +235,10 @@ export function handle(e: UiEvent) {
 export async function start() {
   try {
     await listen<UiEvent>("engine", (e) => handle(e.payload));
-    await listen<UpdateStatus>("update", (e) => set((s) => ({ snapshot: s.snapshot && { ...s.snapshot, update: e.payload } })));
+    await listen<UpdateStatus>("update", (e) => {
+      snapshots.outdated();
+      set((s) => ({ snapshot: s.snapshot && { ...s.snapshot, update: e.payload } }));
+    });
     await listen<string>("notice", (e) => notify(e.payload, true));
     await Promise.all([refresh(), refreshList()]);
     void refreshTarget();

@@ -251,7 +251,7 @@ try {
     await launcher.getByRole("menuitem", { name: "A picture of the window you were using" }).click();
     await launcher.getByRole("button", { name: "Remove Quarterly figures" }).waitFor({ timeout: 15_000 });
     await launcher.getByRole("button", { name: "Quarterly figures. See what's included" }).click();
-    assert.match(await launcher.getByRole("dialog").innerText(), /Invoice 48213/, "the text in the picture wasn't read");
+    await launcher.getByRole("dialog").getByText(/Invoice 48213/).waitFor();
     await launcher.keyboard.press("Escape");
     await launcher.getByRole("button", { name: "Remove Clipboard" }).click();
     await launcher.getByRole("button", { name: "Remove Clipboard" }).waitFor({ state: "detached" });

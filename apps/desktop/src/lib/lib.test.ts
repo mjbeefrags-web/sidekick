@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { backend, message } from "../test/support";
+import { backend, message, proposal, snapshot } from "../test/support";
 import { groupByDay, shortcutFrom, shortcutKeys, when } from "./format";
-import { agreedNow, handle, submit, useStore } from "./store";
+import { agreedNow, handle, load, refresh, submit, useStore } from "./store";
 import type { Problem } from "./types";
 
 const key = (code: string, mods: Partial<KeyboardEvent> = {}) => shortcutFrom({ code, ctrlKey: false, altKey: false, shiftKey: false, metaKey: false, ...mods });
@@ -62,5 +62,54 @@ describe("sending", () => {
     await expect(submit("I like tea", null, agreedNow())).resolves.toBeNull();
     expect(b.named("remember")[0]!.args).toEqual({ text: "I like tea" });
     expect(b.named("send_message")).toHaveLength(0);
+  });
+});
+
+/** Answers each call when told to, so events can arrive while one is on its way. */
+function slowly() {
+  const waiting: ((value: unknown) => void)[] = [];
+  return {
+    answer: () => new Promise((r) => waiting.push(r)),
+    async reply(value: unknown) {
+      await expect.poll(() => waiting.length).toBeGreaterThan(0);
+      waiting.shift()!(value);
+    },
+  };
+}
+
+describe("news that arrives while the state is being read", () => {
+  it("keeps a question that the reading was too early for", async () => {
+    const read = slowly();
+    backend({ get_snapshot: read.answer });
+    const done = refresh();
+    handle({ type: "approvalRequested", proposal: proposal() });
+    await read.reply(snapshot());
+    await read.reply(snapshot({ approvals: [proposal()] }));
+    await done;
+    expect(useStore.getState().snapshot!.approvals).toHaveLength(1);
+  });
+
+  it("doesn't bring back a question that was just answered", async () => {
+    const read = slowly();
+    backend({ get_snapshot: read.answer }, { snapshot: snapshot({ approvals: [proposal()] }) });
+    const done = refresh();
+    handle({ type: "approvalResolved", id: "p1" });
+    await read.reply(snapshot({ approvals: [proposal()] }));
+    await read.reply(snapshot());
+    await done;
+    expect(useStore.getState().snapshot!.approvals).toHaveLength(0);
+  });
+
+  it("doesn't turn a finished reply back into an unfinished one", async () => {
+    const read = slowly();
+    const conversation = (m: ReturnType<typeof message>) => ({ id: "c1", title: "", mode: "ask", updatedAt: 0, messages: [m] });
+    const finished = message({ content: "Hello there", status: "complete" });
+    backend({ get_conversation: read.answer });
+    const done = load("c1");
+    handle({ type: "runFinished", conversationId: "c1", message: finished });
+    await read.reply(conversation(message({ content: "Hello" })));
+    await read.reply(conversation(finished));
+    await done;
+    expect(useStore.getState().open.c1!.messages[0]).toMatchObject({ status: "complete", content: "Hello there" });
   });
 });

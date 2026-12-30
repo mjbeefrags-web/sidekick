@@ -39,7 +39,7 @@ assert.notEqual(running(), String(app.pid));
 // The new copy inherits the debugging port, so it can be asked too.
 const again = await until("the new copy's window", () => chromium.connectOverCDP(`http://127.0.0.1:${app.port}`, { noDefaults: true }), 60_000);
 const page = await until("the conversation from before the update", async () => {
-  for (const p of again.contexts()[0].pages()) if (await p.getByText("Kept through the update").count()) return p;
+  for (const p of again.contexts()[0].pages()) if ((await p.getByText("Kept through the update").count()) && (await p.getByLabel("Search conversations").count())) return p;
 }, 30_000);
 await sleep(500);
 await page.screenshot({ path: join(results, "update-done.png") });
