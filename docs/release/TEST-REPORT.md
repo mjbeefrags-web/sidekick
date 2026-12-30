@@ -7,9 +7,11 @@
 | Suite | Command | Result |
 | --- | --- | --- |
 | Rust core and shell | `npm run test:core` | 94 passed |
-| Interface | `npm run test:web` | 24 passed |
+| Interface | `npm run test:web` | 27 passed |
 | Whole app, real windows and keys, scripted model | `npm run test:app` | 24 passed |
 | Real model on this PC (`qwen3:8b`) | `npm run test:live` | 2 passed |
+| The same app tests on the published 0.1.3, on a clean GitHub machine | `npm run test:app` | 24 passed |
+| Updating 0.1.2 to 0.1.3 with the button in the app, on a clean GitHub machine | `node tests/app/update.mjs` | Passed. The conversation was kept |
 | Lint and types | `npm run check` | Clean |
 | Advisories | `npm audit`, `cargo audit` | None that apply. See the [security review](../security/SECURITY-REVIEW.md) |
 | Installer, tried by hand | | See below |
@@ -28,7 +30,7 @@ Tried under a separate name on the same PC, so that no real data was involved.
 | Uninstall | Start-up entry gone. Data and API key stay |
 | Uninstall with "Delete the application data" | Data and API key gone, nothing left |
 
-Every published version is also installed, started and removed on a clean GitHub machine before it's released.
+Every published version is also installed, started and removed on a clean GitHub machine before it's released. Afterwards the previous version is updated to it from inside the app, and the app tests run on the result.
 
 ## Speed
 
@@ -56,6 +58,7 @@ A real model adds its own time to the first word.
 | File search listed `node_modules` | Nothing was skipped | Common generated folders are skipped |
 | "Idle" processor use of 17% | The measurement was wrong, not the app | Several samples after settling |
 | A long address hid the warning on an approval | It sat above the address | It sits beside the buttons, and a test covers it |
+| A question from Sidekick could vanish, leaving "Waiting for your answer below" with nothing to answer. In 0.1.1 and 0.1.2 | An older reading of the state arrived after the question and replaced it. A clean, slower machine showed it | News during a reading has it read again. Three tests cover it |
 | Uninstalling left the API key even when deleting everything | Wrong name | Fixed, and tried as above |
 
 ## Not tested
